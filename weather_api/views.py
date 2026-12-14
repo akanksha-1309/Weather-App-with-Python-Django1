@@ -1,10 +1,7 @@
 from django.shortcuts import render, redirect
-from weather_api.key import api_key
+from django.conf import settings
 import requests
 import math
-# from .models import Social
-
-# Create your views here.
 
 def index(request):
     return render(request, "weather_api/home.html")
@@ -31,7 +28,6 @@ def fetch_weather(request):
             temperature = data['main']['temp']
             description = data['weather'][0]['description']
 
-            # Save to the database
             CityWeather.objects.create(city_name=city_name, temperature=temperature, description=description)
 
             return render(request, 'weather_result.html', {'weather': data})
@@ -39,18 +35,14 @@ def fetch_weather(request):
             return render(request, 'weather_result.html', {'error': 'City not found!'})
     return render(request, 'search_city.html')
 
-
-
-
-
 def result(request):
     if request.method == "POST":
         city_name = request.POST["city"].lower()
-        url = f"http://api.openweathermap.org/data/2.5/forecast?q={city_name}&appid={api_key}"
+        url = f"http://api.openweathermap.org/data/2.5/forecast?q={city_name}&appid={settings.OPENWEATHER_API_KEY}"
         w_dataset = requests.get(url).json()
         try:
             context = {
-                ####
+               
                 "city_name":w_dataset["city"]["name"],
                 "city_country":w_dataset["city"]["country"],
                 "wind":w_dataset['list'][0]['wind']['speed'],
